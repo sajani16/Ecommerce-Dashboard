@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../components/AuthContext";
+import {  signInWithPopup } from "firebase/auth";
+import { auth , provider } from "../config/firebaseAuth";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -17,13 +19,24 @@ export default function LoginPage() {
       alert("Invalid credentials");
     }
   };
+ const handleAuth = async (e) => {
+    e.preventDefault();
+    try {
+      const result = await signInWithPopup(auth, provider); 
+      const user = result.user;
+
+      console.log(" Google user:", user);
+
+      navigate("/"); 
+    } catch (error) {
+      console.error(" Google login error:", error.message);
+      alert("Google sign-in failed: " + error.message);
+    }
+  };
 
   return (
     <div className="h-screen flex items-center justify-center bg-red-50">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white shadow-lg rounded-lg p-6 w-96 space-y-4"
-      >
+      <form className="bg-white shadow-lg rounded-lg p-6 w-96 space-y-4">
         <h2 className="text-xl font-bold text-center text-red-600">Login</h2>
 
         <input
@@ -32,7 +45,6 @@ export default function LoginPage() {
           className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-red-600"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          required
         />
         <input
           type="password"
@@ -40,14 +52,21 @@ export default function LoginPage() {
           className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-red-600"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          required
         />
 
         <button
-          type="submit"
+          type="button"
+          onClick={handleSubmit}
           className="w-full bg-red-600 text-white py-2 rounded hover:bg-red-700"
         >
           Login
+        </button>
+        <button
+          onClick={handleAuth}
+          type="button"
+          className="w-full bg-red-600 text-white py-2 rounded hover:bg-red-700"
+        >
+          Login with Google
         </button>
       </form>
     </div>
