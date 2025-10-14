@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../components/AuthContext";
-import {  signInWithPopup } from "firebase/auth";
-import { auth , provider } from "../config/firebaseAuth";
+import { signInWithPopup } from "firebase/auth";
+import { auth, provider } from "../config/firebaseAuth";
+import { toast } from "react-toastify";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -14,23 +15,24 @@ export default function LoginPage() {
     e.preventDefault();
     const success = login(email, password);
     if (success) {
+      toast.success("Login successful ");
       navigate("/");
     } else {
-      alert("Invalid credentials");
+      toast.error("Invalid email or password ❌");
     }
   };
- const handleAuth = async (e) => {
+
+  const handleAuth = async (e) => {
     e.preventDefault();
     try {
-      const result = await signInWithPopup(auth, provider); 
+      const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      console.log(" Google user:", user);
-
-      navigate("/"); 
+       toast.success("Login successful ");
+      navigate("/");
     } catch (error) {
-      console.error(" Google login error:", error.message);
-      alert("Google sign-in failed: " + error.message);
+      console.error("Google login error:", error.message);
+      toast.error("Google sign-in failed");
     }
   };
 
@@ -61,6 +63,7 @@ export default function LoginPage() {
         >
           Login
         </button>
+
         <button
           onClick={handleAuth}
           type="button"
